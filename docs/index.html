@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeChecker — Open-Source GitHub Source &amp; Installer Security Scanner</title>
+  <meta name="description" content="Scan GitHub source code, release installers, and local files for malware, backdoors, supply-chain traps, and leaked secrets — locally on your machine.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./favicon.svg" alt="" width="28" height="28">
+        <span>CodeChecker</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#cli">CLI</a>
+        <a class="btn ghost" href="https://github.com/dsalesarchitect/CodeChecker" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="badge">Open Source · MIT License · Node.js ≥ 20</div>
+      <h1>Check GitHub code &amp; release installers <span class="grad">before you run them.</span></h1>
+      <p class="lead">
+        CodeChecker is a local security scanner that inspects GitHub repositories, release executables, and archives for malware patterns, hidden backdoors, supply-chain traps, and leaked secrets — without uploading your files.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/dsalesarchitect/CodeChecker" target="_blank" rel="noreferrer">View on GitHub</a>
+        <a class="btn ghost" href="#quickstart">Run Locally in 30s</a>
+      </div>
+
+      <div class="terminal">
+        <div class="term-bar"><span></span><span></span><span></span><small>cli.js — release &amp; source scan</small></div>
+        <pre><code>$ node cli.js notepad-plus-plus/notepad-plus-plus --release v8.9.9.1 --asset npp.8.9.9.1.Installer.x64.exe
+  [  2%] Fetching repository info for notepad-plus-plus/notepad-plus-plus…
+  [  8%] Downloading npp.8.9.9.1.Installer.x64.exe (6.7 MB)…
+  [ 46%] Analyzing npp.8.9.9.1.Installer.x64.exe (pe)…
+  [100%] Done: No significant issues found (risk score 0/100).
+
+Verdict: No significant issues found   risk score 0/100
+  type: NSIS installer
+  signature: Valid — NOTEPAD++</code></pre>
+      </div>
+    </section>
+
+    <section id="features" class="container section">
+      <h2>What CodeChecker Inspects</h2>
+      <p class="sub">Built for modern GitHub supply-chain threats, info-stealers, and trojanized releases.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Malware &amp; Backdoor Patterns</h3>
+          <p>Detects PowerShell download cradles, LOLBins (<code>mshta</code>, <code>certutil</code>, <code>regsvr32</code>), obfuscated JS/Python loaders, reverse shells, info-stealers, and Discord/Telegram exfiltration.</p>
+        </article>
+        <article class="card">
+          <h3>Auto-Run &amp; IDE Traps</h3>
+          <p>Flags malicious <code>npm</code> lifecycle scripts, <code>setup.py</code> hooks, <code>.vscode/tasks.json</code> (<code>runOn: folderOpen</code>), MSBuild build events, Cargo <code>build.rs</code>, and Python <code>.pth</code> hooks.</p>
+        </article>
+        <article class="card">
+          <h3>Invisible Unicode &amp; Disguised Files</h3>
+          <p>Catches Trojan Source bidi overrides, GlassWorm-style variation-selector payloads, tag smuggling, homoglyphs, double extensions, and native binaries disguised as fonts or images.</p>
+        </article>
+        <article class="card">
+          <h3>Installer &amp; PE Deep Inspection</h3>
+          <p>Parses PE headers, section entropy, packers (UPX, Themida, VMProtect), suspicious API imports, installer frameworks (NSIS, Inno, WiX, Electron, PyInstaller), and Windows Authenticode signatures.</p>
+        </article>
+        <article class="card">
+          <h3>Release Integrity &amp; Provenance</h3>
+          <p>Verifies SHA-256 against GitHub-recorded asset digests and published checksum files, flags assets swapped days after release, and checks GitHub Artifact Attestations.</p>
+        </article>
+        <article class="card">
+          <h3>Privacy-First Optional Lookups</h3>
+          <p>Works completely offline with zero keys. Optionally add a free VirusTotal API key for 70+ AV engine hash reputation (files are never uploaded) and a GitHub token for higher rate limits.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="quickstart" class="container section">
+      <h2>Quick Start</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h3>Clone &amp; Install</h3>
+            <pre><code>git clone https://github.com/dsalesarchitect/CodeChecker.git
+cd CodeChecker
+npm install</code></pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h3>Launch the Web UI</h3>
+            <pre><code>npm start
+# Open http://127.0.0.1:7788 in your browser</code></pre>
+          </div>
+        </div>
+        <div class="step" id="cli">
+          <div class="num">3</div>
+          <div>
+            <h3>Or Use the CLI</h3>
+            <pre><code>node cli.js owner/repo
+node cli.js owner/repo --release v1.0.0 --asset setup.exe --source
+node cli.js --local /path/to/archive.zip</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section notice">
+      <h3>Honest Scope &amp; Limitations</h3>
+      <p>
+        CodeChecker performs static analysis, metadata verification, and optional hash-based reputation lookups — it does not execute code in a sandbox. A clean scan means no known malicious patterns were detected; always combine it with publisher trust, digital signatures, and common sense.
+      </p>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <span>CodeChecker · MIT Open Source</span>
+    <a href="https://github.com/dsalesarchitect/CodeChecker" target="_blank" rel="noreferrer">github.com/dsalesarchitect/CodeChecker</a>
+  </footer>
+</body>
+</html>

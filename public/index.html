@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeChecker — GitHub Source & Installer Security Scanner</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>CodeChecker</h1>
+        <p>Scan GitHub source code &amp; release installers for malware, backdoors and leaked secrets</p>
+      </div>
+    </div>
+    <nav>
+      <button class="ghost" id="btnHistory">History</button>
+      <button class="ghost" id="btnSettings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card" id="inputCard">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="github" role="tab">GitHub repository</button>
+        <button class="tab" data-mode="local" role="tab">Local file / folder</button>
+      </div>
+
+      <div id="githubPane">
+        <form id="repoForm" class="row">
+          <input id="repoInput" type="text" placeholder="owner/repo or https://github.com/owner/repo (release & tag URLs work too)" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="primary" id="btnLoad">Load</button>
+        </form>
+
+        <div id="repoBox" class="hidden">
+          <div id="repoCard" class="repo-card"></div>
+          <div class="choice">
+            <label class="radio"><input type="radio" name="what" value="source" checked> <span><b>Source code</b><small>Download the repo archive (branch, tag or commit) and scan every file</small></span></label>
+            <label class="radio"><input type="radio" name="what" value="release"> <span><b>Release installers / assets</b><small>Download files from a GitHub release and analyze them</small></span></label>
+          </div>
+
+          <div id="sourceOpts" class="opts">
+            <label>Branch, tag or commit SHA <input id="refInput" type="text" placeholder="default branch"></label>
+          </div>
+
+          <div id="releaseOpts" class="opts hidden">
+            <label>Release <select id="releaseSelect"></select></label>
+            <div id="releaseMeta" class="muted small"></div>
+            <div id="assetList" class="asset-list"></div>
+            <label class="check"><input type="checkbox" id="includeSource"> Also scan this release's source code</label>
+          </div>
+
+          <div class="actions">
+            <button class="primary big" id="btnScan">Start security scan</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="localPane" class="hidden">
+        <form id="localForm" class="row">
+          <input id="localInput" type="text" placeholder="D:\Downloads\some-tool.zip  or  D:\Projects\cloned-repo" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="primary">Scan</button>
+        </form>
+        <p class="muted small">Scan a file you already downloaded (installer, .exe, .msi, .zip, .tar.gz, script) or a folder such as a cloned repository. Files never leave your computer — only SHA-256 hashes are sent to VirusTotal if you configured a key.</p>
+      </div>
+      <div id="inputError" class="error hidden"></div>
+    </section>
+
+    <section class="card hidden" id="progressCard">
+      <div class="progress-head"><b id="progressTitle">Scanning…</b><span id="progressPct">0%</span></div>
+      <div class="bar"><div id="progressBar"></div></div>
+      <ol id="progressLog" class="log"></ol>
+    </section>
+
+    <section id="reportSection" class="hidden"></section>
+  </main>
+
+  <dialog id="settingsDlg">
+    <form method="dialog" id="settingsForm">
+      <h2>Settings</h2>
+      <p class="muted small">All keys are optional and stored only in <code>settings.json</code> on this computer.</p>
+      <label>GitHub token <small>raises API limit from 60 to 5,000 requests/hour. Create a fine-grained token with no permissions at github.com/settings/tokens</small>
+        <input id="setGithub" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      <label>VirusTotal API key <small>free account at virustotal.com → hash reputation from 70+ antivirus engines (files are never uploaded)</small>
+        <input id="setVT" type="password" autocomplete="off" placeholder="64-character key"></label>
+      <div class="row2">
+        <label>Max download (MB) <input id="setMaxDl" type="number" min="1" max="4096"></label>
+        <label>Max extracted size (MB) <input id="setMaxEx" type="number" min="10" max="20000"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="setKeep"> Keep downloaded files after scan (in temp folder)</label>
+      <div class="actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="save" class="primary" id="btnSaveSettings">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="historyDlg">
+    <h2>Scan history</h2>
+    <div id="historyList" class="history"></div>
+    <div class="actions"><button class="ghost" id="btnCloseHistory">Close</button></div>
+  </dialog>
+
+  <footer>
+    Static analysis cannot prove software is safe. A clean result means no known malicious patterns were found — combine it with signature, reputation and common sense.
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

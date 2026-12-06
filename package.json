@@ -1,0 +1,23 @@
+{
+  "name": "codechecker",
+  "version": "1.0.0",
+  "description": "Local security scanner for GitHub source code and release installers: malware patterns, backdoors, leaked secrets, installer signatures and reputation.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "codechecker": "cli.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "scan": "node cli.js",
+    "test": "node test/selftest.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "tar": "^8.1.3",
+    "yauzl": "^3.4.0"
+  }
+}

@@ -107,6 +107,9 @@ function workDirFor(job) {
 async function cleanup(job) {
   if (config.keepFiles) return;
   try { await fs.promises.rm(workDirFor(job), { recursive: true, force: true }); } catch { /* ignore */ }
+  if (job.target?.cleanupDir) {
+    try { await fs.promises.rm(job.target.cleanupDir, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
 }
 
 function finalize(job, parts) {

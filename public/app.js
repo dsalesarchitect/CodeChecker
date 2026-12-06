@@ -160,7 +160,7 @@ $('btnScan').addEventListener('click', async () => {
   await launchScan(payload);
 });
 
-// Start Local scan
+// Start Local scan (path)
 $('localForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   showError('');
@@ -168,6 +168,78 @@ $('localForm').addEventListener('submit', async (e) => {
   if (!p) return showError('Enter a local file or folder path.');
   await launchScan({ mode: 'local', path: p });
 });
+
+// Drag & drop / file picker local upload scan
+async function uploadAndScan(file) {
+  if (!file) return;
+  showError('');
+  clearInterval(state.pollTimer);
+  $('reportSection').classList.add('hidden');
+  $('progressCard').classList.remove('hidden');
+  $('progressTitle').textContent = `Loading ${file.name}…`;
+  $('progressPct').textContent = '0%';
+  $('progressBar').style.width = '0%';
+  $('progressLog').innerHTML = '';
+  try {
+    const { id } = await api('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-Filename': encodeURIComponent(file.name),
+      },
+      body: file,
+    });
+    pollJob(id);
+  } catch (err) {
+    $('progressCard').classList.add('hidden');
+    showError(err.message);
+  }
+}
+
+$('btnChooseFile').addEventListener('click', () => $('filePicker').click());
+$('filePicker').addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = '';
+  uploadAndScan(f);
+});
+const dz = $('dropZone');
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  uploadAndScan(e.dataTransfer?.files?.[0]);
+});
+
+function pollJob(id) {
+  let since = 0;
+  state.pollTimer = setInterval(async () => {
+    try {
+      const s = await api(`/api/scan/${id}?since=${since}`);
+      since = s.progressTotal;
+      for (const item of s.progress) {
+        const li = document.createElement('li');
+        li.textContent = item.msg;
+        $('progressLog').appendChild(li);
+        $('progressLog').scrollTop = $('progressLog').scrollHeight;
+      }
+      $('progressPct').textContent = `${s.percent}%`;
+      $('progressBar').style.width = `${s.percent}%`;
+      if (s.status === 'error') {
+        clearInterval(state.pollTimer);
+        $('progressTitle').textContent = 'Scan failed';
+        showError(s.error);
+      } else if (s.status === 'done') {
+        clearInterval(state.pollTimer);
+        $('progressTitle').textContent = 'Scan complete';
+        renderReport(s.report);
+      }
+    } catch (err) {
+      clearInterval(state.pollTimer);
+      showError(err.message);
+    }
+  }, 350);
+}
 
 async function launchScan(payload) {
   clearInterval(state.pollTimer);
@@ -184,33 +256,7 @@ async function launchScan(payload) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    let since = 0;
-    state.pollTimer = setInterval(async () => {
-      try {
-        const s = await api(`/api/scan/${id}?since=${since}`);
-        since = s.progressTotal;
-        for (const item of s.progress) {
-          const li = document.createElement('li');
-          li.textContent = item.msg;
-          $('progressLog').appendChild(li);
-          $('progressLog').scrollTop = $('progressLog').scrollHeight;
-        }
-        $('progressPct').textContent = `${s.percent}%`;
-        $('progressBar').style.width = `${s.percent}%`;
-        if (s.status === 'error') {
-          clearInterval(state.pollTimer);
-          $('progressTitle').textContent = 'Scan failed';
-          showError(s.error);
-        } else if (s.status === 'done') {
-          clearInterval(state.pollTimer);
-          $('progressTitle').textContent = 'Scan complete';
-          renderReport(s.report);
-        }
-      } catch (err) {
-        clearInterval(state.pollTimer);
-        showError(err.message);
-      }
-    }, 350);
+    pollJob(id);
   } catch (err) {
     $('progressCard').classList.add('hidden');
     showError(err.message);

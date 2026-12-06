@@ -60,11 +60,17 @@
       </div>
 
       <div id="localPane" class="hidden">
+        <div id="dropZone" class="drop-zone">
+          <input id="filePicker" type="file" class="hidden">
+          <p><strong>Drop a file here</strong> or <button type="button" class="ghost" id="btnChooseFile">Choose file from computer</button></p>
+          <span class="muted small">Installers (.exe, .msi), archives (.zip, .tar.gz), or scripts — scanned locally on your PC.</span>
+        </div>
+        <div class="divider"><span>or paste a file / folder path</span></div>
         <form id="localForm" class="row">
           <input id="localInput" type="text" placeholder="D:\Downloads\some-tool.zip  or  D:\Projects\cloned-repo" autocomplete="off" spellcheck="false" required>
           <button type="submit" class="primary">Scan</button>
         </form>
-        <p class="muted small">Scan a file you already downloaded (installer, .exe, .msi, .zip, .tar.gz, script) or a folder such as a cloned repository. Files never leave your computer — only SHA-256 hashes are sent to VirusTotal if you configured a key.</p>
+        <p class="muted small">Files never leave your computer — only SHA-256 hashes are sent to VirusTotal if you configured a key.</p>
       </div>
       <div id="inputError" class="error hidden"></div>
     </section>

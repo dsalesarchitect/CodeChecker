@@ -340,6 +340,34 @@ dialog small { color: var(--muted); font-size: 0.78rem; }
 }
 .history-item:hover { border-color: var(--accent); }
 
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 22px 16px;
+  text-align: center;
+  background: var(--bg);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.drop-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(94, 234, 212, 0.06);
+}
+.drop-zone p { margin: 0 0 6px; }
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 footer {
   text-align: center;
   padding: 16px 20px 24px;

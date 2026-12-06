@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { config, publicSettings, saveSettings } from './src/config.js';
 import { parseRepoRef, getRepoInfo, listReleases } from './src/github.js';
 import { startScan, jobs } from './src/scanner.js';
@@ -42,7 +43,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       const origin = req.headers.origin;
       if (origin && !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(origin)) return send(res, 403, { error: 'Forbidden origin' });
-      if (!String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: 'JSON required' });
+      if (req.url !== '/api/upload' && !String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: 'JSON required' });
     }
 
     const url = new URL(req.url, 'http://localhost');
@@ -55,6 +56,28 @@ const server = http.createServer(async (req, res) => {
       const ref = parseRepoRef(url.searchParams.get('repo'));
       const [repo, releases] = await Promise.all([getRepoInfo(ref.owner, ref.repo), listReleases(ref.owner, ref.repo)]);
       return send(res, 200, { ref, repo, releases });
+    }
+
+    if (p === '/api/upload' && req.method === 'POST') {
+      const rawName = decodeURIComponent(String(req.headers['x-filename'] || 'uploaded-file'));
+      const safeName = path.basename(rawName).replace(/[\\/:*?"<>|]/g, '_') || 'uploaded-file';
+      const dir = path.join(config.workDir, 'uploads', `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`);
+      await fs.promises.mkdir(dir, { recursive: true });
+      const dest = path.join(dir, safeName);
+      let size = 0;
+      const ws = fs.createWriteStream(dest);
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > config.maxDownloadBytes) {
+          ws.destroy();
+          await fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
+          return send(res, 413, { error: `File exceeds ${(config.maxDownloadBytes / 1048576).toFixed(0)} MB limit.` });
+        }
+        ws.write(chunk);
+      }
+      await new Promise((resolve, reject) => { ws.on('finish', resolve); ws.on('error', reject); ws.end(); });
+      const job = startScan({ mode: 'local', path: dest, cleanupDir: dir });
+      return send(res, 202, { id: job.id });
     }
 
     if (p === '/api/scan' && req.method === 'POST') {
@@ -104,7 +127,13 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, '127.0.0.1', () => {
-  console.log(`\n  CodeChecker running at http://127.0.0.1:${config.port}\n`);
+  const url = `http://127.0.0.1:${config.port}`;
+  console.log(`\n  CodeChecker running at ${url}\n`);
   console.log(`  GitHub token: ${config.githubToken ? 'configured' : 'not set (60 API requests/hour)'}`);
   console.log(`  VirusTotal:   ${config.virusTotalKey ? 'configured' : 'not set (optional)'}\n`);
+  if (process.argv.includes('--open')) {
+    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+    else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+    else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+  }
 });

@@ -40,11 +40,24 @@ export function computeVerdict(findings) {
   }
   score = Math.round(Math.min(100, score));
   let verdict, level;
-  if (summary.critical > 0 || score >= 70) { verdict = 'Dangerous — do not run'; level = 'danger'; }
-  else if (summary.high > 0 || score >= 30) { verdict = 'Suspicious — review carefully'; level = 'warn'; }
-  else if (summary.medium > 0 || score >= 8) { verdict = 'Some concerns — review findings'; level = 'review'; }
-  else { verdict = 'No significant issues found'; level = 'clean'; }
+  if (summary.critical > 0 || score >= 70) { verdict = 'Not safe to install — Do NOT run'; level = 'danger'; }
+  else if (summary.high > 0 || score >= 30) { verdict = 'Not recommended to install — Review warnings'; level = 'warn'; }
+  else if (summary.medium > 0 || score >= 8) { verdict = 'Use caution — Review findings before installing'; level = 'review'; }
+  else { verdict = 'Likely safe to install — No threats found'; level = 'clean'; }
   return { score, verdict, level, summary };
+}
+
+function buildAdvice(verdictObj, binaries = []) {
+  const { level } = verdictObj;
+  if (level === 'danger') return 'Critical or multiple high-risk threats were detected. Do NOT install or run this software.';
+  if (level === 'warn') return 'High-risk patterns were found. Do not install unless you reviewed every warning below and trust the author.';
+  if (level === 'review') return 'Some unusual patterns were found. Check the findings below before deciding whether to install.';
+  const hasBins = binaries.length > 0;
+  const allSigned = hasBins && binaries.every((b) => b.signature?.status === 'Valid');
+  const anyUnsigned = hasBins && binaries.some((b) => b.signature?.checked && b.signature.status === 'NotSigned');
+  if (allSigned) return 'No malicious patterns were detected and the digital signature is valid. Safe to install if you trust the publisher.';
+  if (anyUnsigned) return 'No malicious patterns were detected, though the installer is not digitally signed (common for open-source apps). Safe to install if downloaded from the official repo.';
+  return 'No malicious patterns, backdoors, or leaked secrets were detected in this scan.';
 }
 
 function repoContextFindings(repo, hasExecutables) {
@@ -118,12 +131,14 @@ function finalize(job, parts) {
   // order by severity
   findings.sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
   const verdict = computeVerdict(findings);
+  const advice = buildAdvice(verdict, parts.binaries);
   job.report = {
     id: job.id,
     target: job.target,
     startedAt: job.startedAt,
     finishedAt: new Date().toISOString(),
     ...verdict,
+    advice,
     categories: CATEGORIES,
     ...parts,
   };

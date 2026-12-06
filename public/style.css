@@ -242,7 +242,8 @@ label.check {
 .verdict.warn { background: rgba(249, 115, 22, 0.13); border-color: rgba(249, 115, 22, 0.5); }
 .verdict.review { background: rgba(234, 179, 8, 0.11); border-color: rgba(234, 179, 8, 0.45); }
 .verdict.clean { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.45); }
-.verdict h2 { margin: 0; font-size: 1.3rem; }
+.verdict h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.verdict-advice { margin: 0 0 6px; font-size: 0.94rem; color: var(--text); }
 .score-pill {
   font-family: var(--mono);
   font-size: 1.15rem;

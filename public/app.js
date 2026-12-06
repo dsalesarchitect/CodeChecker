@@ -294,10 +294,18 @@ function renderReport(r) {
       </div>
     </div>` : '';
 
+  const advice = r.advice || (
+    r.level === 'danger' ? 'Critical or multiple high-risk threats were detected. Do NOT install or run this software.' :
+    r.level === 'warn' ? 'High-risk patterns were found. Do not install unless you reviewed every warning below and trust the author.' :
+    r.level === 'review' ? 'Some unusual patterns were found. Check the findings below before deciding whether to install.' :
+    'No malicious patterns were detected in this scan.'
+  );
+
   sec.innerHTML = `
     <div class="verdict ${esc(r.level)}">
       <div>
         <h2>${esc(r.verdict)}</h2>
+        <p class="verdict-advice">${esc(advice)}</p>
         <div class="small muted">${esc(statsLine)}</div>
       </div>
       <div class="score-pill">Risk ${r.score} / 100</div>

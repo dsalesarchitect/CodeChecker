@@ -2,7 +2,7 @@
   <Package
     Name="CodeChecker"
     Manufacturer="dsalesarchitect"
-    Version="1.0.0.3"
+    Version="1.0.0.4"
     UpgradeCode="C4D8E3A1-6F72-4BA1-ADB1-8D62AB763F15"
     Scope="perUser"
     InstallerVersion="500">

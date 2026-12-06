@@ -41,6 +41,7 @@ const timer = setInterval(() => {
   const r = j.report;
   if (flag('--json')) { console.log(JSON.stringify(r, null, 2)); process.exit(r.level === 'danger' ? 1 : 0); }
   console.log(`\n${C.bold}Verdict: ${r.verdict}${C.reset}   risk score ${r.score}/100`);
+  if (r.advice) console.log(`${r.advice}`);
   console.log(`critical ${r.summary.critical} · high ${r.summary.high} · medium ${r.summary.medium} · low ${r.summary.low} · info ${r.summary.info}\n`);
   for (const f of r.findings.filter((x) => x.severity !== 'info').slice(0, 60)) {
     console.log(`${C[f.severity]}${f.severity.toUpperCase().padEnd(8)}${C.reset} ${f.title}${f.file ? `  ${C.info}${f.file}${f.line ? ':' + f.line : ''}${C.reset}` : ''}`);

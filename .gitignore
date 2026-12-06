@@ -1,6 +1,8 @@
 node_modules/
 settings.json
 reports/
+installer/stage/
+installer/out/
 *.log
 .DS_Store
 Thumbs.db

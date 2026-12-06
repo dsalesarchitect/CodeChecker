@@ -23,10 +23,9 @@ CodeChecker runs completely on your machine (Node.js ≥ 20) to inspect reposito
 ## Quick Start (No Coding Required)
 
 1. Install **Node.js (LTS)** from [nodejs.org](https://nodejs.org/) if you don't already have it.
-2. Download the latest ZIP from **[Releases](https://github.com/dsalesarchitect/CodeChecker/releases)** (or click **Code → Download ZIP**) and extract it.
-3. Double-click **`CodeChecker.bat`** (Windows) or **`CodeChecker.command`** (Mac).
-   - It automatically sets up what it needs and opens CodeChecker in your browser.
-4. Paste any GitHub link — or drag & drop a downloaded `.exe`, `.msi`, or `.zip` into the **Local file / folder** tab.
+2. **Windows Installer (`.msi`):** Download **`CodeChecker-1.0.0.msi`** from **[Releases](https://github.com/dsalesarchitect/CodeChecker/releases/latest)**, double-click to install, and launch **CodeChecker** from your Desktop or Start Menu shortcut.
+   - *Portable / Mac:* Download **`CodeChecker-Portable.zip`**, extract it, and double-click **`CodeChecker.bat`** (Windows) or **`CodeChecker.command`** (Mac).
+3. Paste any GitHub link — or drag & drop a downloaded `.exe`, `.msi`, or `.zip` into the **Local file / folder** tab.
 
 ## Developer Quick Start
 

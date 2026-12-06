@@ -1,0 +1,70 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="CodeChecker"
+    Manufacturer="dsalesarchitect"
+    Version="1.0.0.0"
+    UpgradeCode="C4D8E3A1-6F72-4BA1-ADB1-8D62AB763F15"
+    Scope="perUser"
+    InstallerVersion="500">
+
+    <SummaryInformation Description="Local security scanner for GitHub source code and release installers" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="CodeChecker.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://dsalesarchitect.github.io/CodeChecker/" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="CodeChecker">
+          <Component Id="MainLauncher" Guid="7A1B2C3D-4E5F-4610-9ABC-112233445566">
+            <File Id="CodeCheckerBat" Source="$(var.StageDir)\CodeChecker.bat" KeyPath="yes" />
+            <Shortcut
+              Id="DesktopShortcut"
+              Directory="DesktopFolder"
+              Name="CodeChecker"
+              Description="Scan GitHub source code and release installers"
+              WorkingDirectory="INSTALLFOLDER"
+              Icon="AppIcon.ico"
+              Advertise="yes" />
+            <Shortcut
+              Id="StartMenuShortcut"
+              Directory="AppStartMenuFolder"
+              Name="CodeChecker"
+              Description="Scan GitHub source code and release installers"
+              WorkingDirectory="INSTALLFOLDER"
+              Icon="AppIcon.ico"
+              Advertise="yes" />
+          </Component>
+
+          <Component Id="AppRootFiles" Guid="8B2C3D4E-5F60-4721-ABCD-223344556677">
+            <File Source="$(var.StageDir)\server.js" KeyPath="yes" />
+            <File Source="$(var.StageDir)\cli.js" />
+            <File Source="$(var.StageDir)\package.json" />
+            <File Source="$(var.StageDir)\package-lock.json" />
+            <File Source="$(var.StageDir)\LICENSE" />
+            <File Source="$(var.StageDir)\README.md" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFolders" Directory="INSTALLFOLDER">
+      <Files Include="$(var.StageDir)\src\**" Subdirectory="src" />
+      <Files Include="$(var.StageDir)\public\**" Subdirectory="public" />
+      <Files Include="$(var.StageDir)\node_modules\**" Subdirectory="node_modules" />
+    </ComponentGroup>
+
+    <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppStartMenuFolder" Name="CodeChecker" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="CodeChecker" Level="1">
+      <ComponentRef Id="MainLauncher" />
+      <ComponentRef Id="AppRootFiles" />
+      <ComponentGroupRef Id="AppFolders" />
+    </Feature>
+  </Package>
+</Wix>

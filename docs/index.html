@@ -17,8 +17,8 @@
       </a>
       <div class="nav-links">
         <a href="#features">Features</a>
+        <a href="#workflow">Local Workflow</a>
         <a href="#quickstart">Quick Start</a>
-        <a href="#cli">CLI</a>
         <a class="btn ghost" href="https://github.com/dsalesarchitect/CodeChecker" target="_blank" rel="noreferrer">GitHub Repo</a>
       </div>
     </div>
@@ -79,6 +79,36 @@ Verdict: No significant issues found   risk score 0/100
           <h3>Privacy-First Optional Lookups</h3>
           <p>Works completely offline with zero keys. Optionally add a free VirusTotal API key for 70+ AV engine hash reputation (files are never uploaded) and a GitHub token for higher rate limits.</p>
         </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="container section">
+      <h2>How Local File Scanning Works</h2>
+      <p class="sub">What happens behind the scenes when you drop a downloaded installer, archive, or folder into CodeChecker.</p>
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="wf-tag">Step 1 · Input</div>
+          <h3>Drop a File or Pick a Folder</h3>
+          <p>In the <strong>Local file / folder</strong> tab, drag &amp; drop any <code>.exe</code>, <code>.msi</code>, <code>.zip</code>, <code>.tar.gz</code>, or script — or paste a folder path. Everything stays on your PC.</p>
+        </div>
+        <div class="wf-arrow" aria-hidden="true">→</div>
+        <div class="wf-step">
+          <div class="wf-tag">Step 2 · Unpack</div>
+          <h3>Safe Archive Extraction</h3>
+          <p>ZIP/TAR archives (including nested packages) are unpacked into a temporary sandbox folder with zip-slip, symlink, and zip-bomb guards. Encrypted archives are flagged.</p>
+        </div>
+        <div class="wf-arrow" aria-hidden="true">→</div>
+        <div class="wf-step">
+          <div class="wf-tag">Step 3 · Inspect</div>
+          <h3>Source &amp; Binary Analysis</h3>
+          <p>Scans code for backdoors, obfuscation, auto-run hooks, hidden Unicode, and secrets. For binaries: parses PE headers, packers, imports, Windows Authenticode signatures, and optional VirusTotal hash reputation.</p>
+        </div>
+        <div class="wf-arrow" aria-hidden="true">→</div>
+        <div class="wf-step">
+          <div class="wf-tag">Step 4 · Verdict</div>
+          <h3>Risk Score &amp; Cleanup</h3>
+          <p>Produces a <strong>0–100 risk score</strong>, plain-English verdict, and filterable findings with code snippets. Temporary files are removed automatically and the report is saved to <strong>History</strong>.</p>
+        </div>
       </div>
     </section>
 

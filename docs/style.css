@@ -134,6 +134,45 @@ code { font-family: var(--mono); font-size: 0.85em; color: #e2e8f0; }
   font-size: 0.84rem;
 }
 
+.workflow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.wf-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wf-tag {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wf-step h3 { margin: 0; font-size: 1rem; }
+.wf-step p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.wf-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .workflow { grid-template-columns: 1fr; }
+  .wf-arrow { transform: rotate(90deg); padding: 2px 0; }
+}
+
 .notice {
   background: rgba(99, 102, 241, 0.08);
   border: 1px solid rgba(99, 102, 241, 0.3);

@@ -126,14 +126,33 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+function openBrowser(url) {
+  if (!process.argv.includes('--open')) return;
+  if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+  else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+  else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+}
+
+server.on('error', async (err) => {
+  if (err.code !== 'EADDRINUSE') throw err;
+  const existingUrl = `http://127.0.0.1:${config.port}`;
+  try {
+    const r = await fetch(`${existingUrl}/api/settings`);
+    if (r.ok) {
+      console.log(`\n  CodeChecker is already running at ${existingUrl}\n`);
+      openBrowser(existingUrl);
+      process.exit(0);
+    }
+  } catch { /* another app is using this port */ }
+  console.log(`\n  Port ${config.port} is busy; choosing an available port…`);
+  server.listen(0, '127.0.0.1');
+});
+
 server.listen(config.port, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${config.port}`;
+  const port = server.address().port;
+  const url = `http://127.0.0.1:${port}`;
   console.log(`\n  CodeChecker running at ${url}\n`);
   console.log(`  GitHub token: ${config.githubToken ? 'configured' : 'not set (60 API requests/hour)'}`);
   console.log(`  VirusTotal:   ${config.virusTotalKey ? 'configured' : 'not set (optional)'}\n`);
-  if (process.argv.includes('--open')) {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
-    else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-    else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
-  }
+  openBrowser(url);
 });

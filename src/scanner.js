@@ -48,6 +48,7 @@ export function computeVerdict(findings) {
 }
 
 function repoContextFindings(repo, hasExecutables) {
+  if (repo.rateLimited) return [];
   const out = [];
   const ageDays = (Date.now() - new Date(repo.createdAt).getTime()) / 86400000;
   if (ageDays < 30) out.push({ ruleId: 'repo-new', category: 'repo', severity: hasExecutables ? 'medium' : 'low', title: `Repository is only ${Math.max(0, Math.floor(ageDays))} days old`, desc: 'Malware repos are typically new, created in bulk and deleted quickly.' });
@@ -170,7 +171,7 @@ async function runSource(job, req, ref, repo) {
   job.target.ref = gitRef;
   const zip = path.join(workDirFor(job), 'source.zip');
   log(job, `Downloading source archive (${gitRef})…`, 5);
-  const dl = await downloadTo(sourceArchiveUrl(ref.owner, ref.repo, gitRef), zip, {
+  const dl = await downloadTo(sourceArchiveUrl(ref.owner, ref.repo, gitRef, Boolean(repo.rateLimited)), zip, {
     onProgress: (r) => { job.percent = Math.max(job.percent, Math.min(25, 5 + Math.round(r / 2e6))); },
   });
   log(job, `Downloaded ${(dl.bytes / 1048576).toFixed(2)} MB (sha256 ${dl.sha256.slice(0, 16)}…). Extracting…`, 25);

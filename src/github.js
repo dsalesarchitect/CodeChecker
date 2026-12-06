@@ -50,14 +50,44 @@ async function ghJson(urlPath) {
   if (res.status === 404) return null;
   if (res.status === 403 || res.status === 429) {
     const remaining = res.headers.get('x-ratelimit-remaining');
-    if (remaining === '0') throw new Error('GitHub API rate limit reached. Add a GitHub token in Settings (free) to raise the limit.');
+    if (remaining === '0') {
+      const err = new Error('GitHub API rate limit reached. Add a GitHub token in Settings (free) to raise the limit.');
+      err.rateLimited = true;
+      throw err;
+    }
   }
   if (!res.ok) throw new Error(`GitHub API error ${res.status} for ${urlPath}`);
   return res.json();
 }
 
 export async function getRepoInfo(owner, repo) {
-  const r = await ghJson(`/repos/${owner}/${repo}`);
+  let r;
+  try {
+    r = await ghJson(`/repos/${owner}/${repo}`);
+  } catch (e) {
+    if (!e.rateLimited) throw e;
+    // Fallback when unauthenticated API quota (60/hr) is exhausted: verify repo page exists
+    const page = await fetch(`https://github.com/${owner}/${repo}`, { redirect: 'follow' });
+    if (page.status === 404) throw new Error(`Repository ${owner}/${repo} not found (or it is private).`);
+    if (!page.ok) throw e;
+    return {
+      fullName: `${owner}/${repo}`,
+      description: 'GitHub API rate limit reached — loaded in fallback mode (source scan still works; add a free GitHub token in Settings for full metadata & releases).',
+      htmlUrl: `https://github.com/${owner}/${repo}`,
+      defaultBranch: 'HEAD',
+      stars: 0,
+      forks: 0,
+      openIssues: 0,
+      createdAt: new Date().toISOString(),
+      pushedAt: new Date().toISOString(),
+      archived: false,
+      fork: false,
+      license: null,
+      owner: { login: owner, type: 'User', avatar: '' },
+      sizeKb: 0,
+      rateLimited: true,
+    };
+  }
   if (!r) throw new Error(`Repository ${owner}/${repo} not found (or it is private).`);
   return {
     fullName: r.full_name,
@@ -78,7 +108,13 @@ export async function getRepoInfo(owner, repo) {
 }
 
 export async function listReleases(owner, repo) {
-  const list = (await ghJson(`/repos/${owner}/${repo}/releases?per_page=30`)) || [];
+  let list;
+  try {
+    list = (await ghJson(`/repos/${owner}/${repo}/releases?per_page=30`)) || [];
+  } catch (e) {
+    if (e.rateLimited) return [];
+    throw e;
+  }
   return list.map((r) => ({
     id: r.id,
     tag: r.tag_name,
@@ -145,7 +181,11 @@ export async function downloadTo(url, destFile, { accept, onProgress } = {}) {
   return { bytes: received, sha256: hash.digest('hex') };
 }
 
-export function sourceArchiveUrl(owner, repo, ref) {
+export function sourceArchiveUrl(owner, repo, ref, useWebFallback = false) {
+  // Direct github.com archive URL does not consume the 60/hr REST API quota
+  if (useWebFallback || ref === 'HEAD') {
+    return `https://github.com/${owner}/${repo}/archive/${encodeURIComponent(ref)}.zip`;
+  }
   // zipball works for branches, tags and commit SHAs
   return `${API}/repos/${owner}/${repo}/zipball/${encodeURIComponent(ref)}`;
 }
